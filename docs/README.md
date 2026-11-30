@@ -2,16 +2,14 @@
 
 Use the root [README](../README.md) for the short technical overview, quick
 start, API example, and the current project layout. This index groups the
-remaining documents by audience. Existing paths are retained so current links,
-scripts, and project references continue to work.
+remaining tracked documents by audience. Report files stay in their current
+paths so existing links and scripts remain stable.
 
 ## Technical walkthrough
 
 - [Root architecture](../ARCHITECTURE.md) — system flow and active design.
 - [Backend architecture](architecture/ARCHITECTURE.md) — hybrid scoring,
   verdict thresholds, and ledger verification.
-- [Detailed architecture](../ARCHITECTURE_DETAILED.md) — extended design
-  reference.
 - [Project structure](../PROJECT_STRUCTURE.md) — directory overview.
 - [Data schema](../DATA_SCHEMA.md) — ledger, model, and API data formats.
 - [Storage requirements](../STORAGE_REQUIREMENTS.md) — local storage scope.
@@ -45,10 +43,6 @@ scripts, and project references continue to work.
 ## Academic and presentation material
 
 - [Viva preparation](../VIVA_PREPARATION.md)
-- [Extended project report](../PROJECT_REPORT_NEW.md)
-- [Final report](../PhishGuardX_Final_Report.md)
-- [Final report, chapters 2–12](../PhishGuardX_Final_Report_Chapters_2-12.md)
-- [Corrected report source](../PhishGuardX_FINAL_CORRECTED.tex)
 - [Patched report source](../PhishGuardX_patched.tex)
 - [Complete report draft](../REPORT/PhishGuardX_Complete_Report_2026.md)
 - [Phase 1 report archive notice](../REPORT/Phase1_Report.md)
@@ -58,12 +52,7 @@ scripts, and project references continue to work.
 
 These are supporting or alternate drafts, not the primary technical walkthrough:
 
-- [New README draft](../README_NEW.md)
 - [Organization notes](../ORGANIZATION_COMPLETE.md)
-- [Correction report](../CORRECTIONS_REPORT.md)
-- [Fixes summary](../FIXES_SUMMARY.md)
-- [Survey paper error analysis](../SURVEY_PAPER_ERROR_ANALYSIS.md)
-- [New final summary](reports/FINAL_SUMMARY_NEW.md)
 
 For interview or code-review preparation, start with the root README and
 architecture documents. Check implementation and test status against the
