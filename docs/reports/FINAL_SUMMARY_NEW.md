@@ -48,8 +48,10 @@ This inconsistency reduced user trust and made the system difficult to operation
 **3. Uncertainty Band Thresholds**
 - Replaced sharp boundaries with buffer zone:
   - Safe: risk < 0.45
-  - Suspicious: 0.45 ≤ risk ≤ 0.70
-  - Phishing: risk > 0.70
+  - Suspicious: 0.45 ≤ risk ≤ 0.93 by default
+  - Phishing: risk > 0.93 by default
+- Defaults use a 0.90 decision threshold plus a 0.03 margin; model metadata
+  can override them.
 - Reduces label flipping and improves stability
 
 ---

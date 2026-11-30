@@ -1,148 +1,175 @@
-# PhishGuardX - Hybrid Phishing Detection System
+# PhishGuardX
 
-PhishGuardX is a production-style URL phishing detection system built around a hybrid backend pipeline.
-It combines machine learning probability, deterministic heuristics, and HTTPS risk signals, then applies explainable post-processing policies before returning a verdict.
+PhishGuardX is a URL phishing-detection demo with a FastAPI backend and a
+Next.js interface. The backend combines a trained model, deterministic URL
+heuristics, protocol and domain checks, and explainable reasons. Each analysis
+is recorded in a bounded SHA-256 hash-chained audit ledger.
 
-## System Overview
+## Architecture
 
-PhishGuardX provides URL-based phishing detection through API-driven analysis.
-The current core pipeline is:
+```text
+Browser / API client
+        |
+        v
+FastAPI routes -> URL features -> ML + heuristic scoring -> policy adjustments
+        |                                                    |
+        +------------------ explainable result <-------------+
+        |
+        +-> SHA-256 hash-chained audit ledger
+```
 
-User -> API -> Feature Extraction -> Hybrid Scoring -> Rule Overrides -> Result -> Trust Ledger -> UI
+The base risk score is `0.72 * ML probability + 0.23 * heuristic risk +
+0.05 * HTTPS risk`. Domain trust, suspicious path patterns, and deterministic
+rule overrides adjust that score. The result includes the score, verdict,
+signals, and reasons so a reviewer can see which kinds of evidence contributed.
 
-Key characteristics:
+By default, the verdict thresholds are `safe` below `0.45`, `suspicious` from
+`0.45` through `0.93`, and `phishing` above `0.93`. The phishing boundary is
+the default `0.90` decision threshold plus a `0.03` uncertainty margin; model
+metadata may override these values. The separate `risk_level` display field
+uses its own `0.45` and `0.70` bands and is not the verdict.
 
-- URL-focused phishing risk analysis
-- Hybrid score from ML + heuristic + HTTPS
-- Deterministic post-processing policy
-- Explainable output with reason strings
-- Trust ledger integration for auditability
+## Project structure
 
-## Current Architecture
+```text
+.
+├── app/                    # Next.js pages, UI components, and browser utilities
+├── src/                    # Shared TypeScript components, hooks, and workers
+├── lib/                    # Frontend analysis, storage, and visualization modules
+├── backend/
+│   ├── api/                # FastAPI detection, report, ledger, and brand routes
+│   ├── models/             # Serialized Python model artifacts
+│   ├── core_detection.py   # Detection orchestration and response explainability
+│   ├── feature_extraction.py
+│   ├── scoring_engine.py   # ML + heuristic score and policy adjustments
+│   ├── rule_engine.py      # Deterministic risk rules
+│   ├── ledger.py           # SHA-256 chained audit records
+│   └── run_backend.py      # Local API runner
+├── tests/                  # Unit and benchmark tests
+├── backend/test_*.py       # Backend tests and smoke checks
+├── training/               # Dataset preparation, training, and model export
+├── datasets/               # Small sample data
+├── evaluation/             # Evaluation scripts and benchmark artifacts
+├── scripts/                # Project utilities
+├── docs/                   # Architecture, guides, research, and reports
+├── requirements.txt        # Python service and project dependencies
+├── package.json            # Frontend scripts and dependencies
+└── .gitignore
+```
 
-1. API Layer
-   - FastAPI routes receive URL scan requests.
+The repository is a combined frontend, backend, and research project, so its
+top-level structure intentionally keeps those parts separate rather than
+moving files and risking import or tooling changes.
 
-2. Feature Extraction Layer
-   - Structural URL signals are computed deterministically.
+## Documentation map
 
-3. Hybrid Scoring Layer
-   - Weighted base score using:
-     - ML probability: 0.72
-     - heuristic risk: 0.23
-     - HTTPS risk: 0.05
+- [Documentation index](docs/README.md): guides to the material grouped by use.
+- [Current architecture](ARCHITECTURE.md) and
+  [backend scoring and ledger](docs/architecture/ARCHITECTURE.md): runtime flow,
+  thresholds, and audit-chain behavior.
+- [Implementation guide](docs/guides/IMPLEMENTATION_GUIDE.md),
+  [testing guide](docs/guides/TESTING_GUIDE.md), and
+  [deployment guide](docs/guides/DEPLOYMENT_GUIDE.md): development workflows.
+- [Training README](training/README.md) and
+  [training summary](docs/research/TRAINING_PIPELINE_SUMMARY.md): model and
+  dataset workflows.
+- [Project report](PROJECT_REPORT.md) and
+  [viva preparation](VIVA_PREPARATION.md): presentation and academic materials.
 
-4. Post-Scoring Policy Layer
-   - Domain trust weighting for approved domains.
-   - UUID/obfuscation-aware path risk adjustment.
-   - Rule override application.
+The root `requirements.txt` supports the application and project workflows.
+Training-specific pins are in `training/requirements.txt`; optional storage
+experiments are listed separately in `requirements_storage.txt`.
 
-5. Classification Layer
-   - Uncertainty band thresholds:
-     - safe: risk < 0.45
-     - suspicious: 0.45 <= risk <= 0.70
-     - phishing: risk > 0.70
+## Quick start
 
-6. Explainability and Audit Layer
-   - Top reasons are returned with each decision.
-   - Trust ledger records analysis outcomes.
+### Backend API
 
-## Key Features
+Use a Python environment supported by the pinned packages in
+`requirements.txt`:
 
-- Machine learning-based detection (Random Forest and XGBoost training support)
-- Rule and heuristic validation for deterministic security policy
-- Explainable output with top reasons and confidence context
-- Trust ledger audit trail with chained record entries
-- Benchmark-ready training and evaluation scripts
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python backend\run_backend.py
+```
 
-## Dataset
+The API listens on `http://127.0.0.1:8000`. The runner binds to loopback for
+local demonstration. The configured CORS origins are
+`http://localhost:3000` and `http://127.0.0.1:3000`.
 
-Training and evaluation pipelines are built for large URL datasets.
-Current benchmark artifacts include a 100k-scale experiment and balanced test splits.
+### Frontend
 
-Planned and used data sources in project pipeline:
+In another terminal:
 
-- PhishTank
-- OpenPhish
-- URLhaus
-- Tranco
+```powershell
+npm install
+npm run dev
+```
 
-Repository evidence:
+The UI is available at `http://localhost:3000`.
 
-- evaluation/benchmark_results_100k.csv
-- evaluation/benchmark_results.csv
+## API example
 
-## Performance Snapshot
+Analyze a URL:
 
-From evaluation/benchmark_results_100k.csv:
+```bash
+curl -X POST http://127.0.0.1:8000/api/detect/url \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","model_type":"rf"}'
+```
 
-- Random Forest F1: 0.9779
-- Random Forest precision: 0.9848
-- Random Forest recall: 0.9712
-- Hybrid (RF + Rules) precision: 0.9974
-- Hybrid (RF + Rules) F1: 0.9701
-- Hybrid false positive rate: 0.0025
+The response contains the decision and the model/heuristic evidence. For the
+reserved documentation domain above, the detector returns a safe verdict. The
+following abbreviated example shows selected response fields:
 
-Interpretation:
+```json
+{
+  "label": "safe",
+  "verdict": "safe",
+  "risk_score": 0.0,
+  "risk_level": "Low",
+  "reasons": ["Reserved/documentation domain explicitly marked as safe"],
+  "model_used": "reserved_domain_bypass",
+  "ledger_valid": true
+}
+```
 
-- Random Forest provides best balanced F1 in this benchmark.
-- Hybrid policy improves precision and reduces false positives further.
-- Tradeoff is lower recall than standalone RF, which is expected with stricter rule policy.
+Other useful endpoints include `GET /health`, `POST /api/report`,
+`POST /api/report/pdf`, `POST /api/scan-brand`, and the audit endpoints under
+`/api/ledger/` (`GET /`, `GET /export`, and `POST /verify`).
 
-## API Detection Flow
+## Audit log verification
 
-At runtime, core detection follows:
+Each ledger block hashes canonicalized record data—including its timestamp,
+URL, verdict, risk score, and previous block hash—with SHA-256. The first
+block links to a 64-zero genesis value. Verification recomputes each block hash
+and checks that every `previous_hash` matches the preceding block; changing a
+retained record without rebuilding the chain causes verification to fail.
+Check the result with:
 
-1. Extract URL signals.
-2. Compute ML probability.
-3. Compute heuristic risk.
-4. Compute weighted base risk.
-5. Apply trusted-domain adjustment.
-6. Apply UUID/obfuscated-path adjustment.
-7. Apply rule overrides.
-8. Classify via uncertainty band.
-9. Return verdict, risk score, reasons, and ledger metadata.
+```bash
+curl -X POST http://127.0.0.1:8000/api/ledger/verify
+```
 
-## Project Structure (High-Level)
+The ledger retains only the latest 50 records and rebuilds their links after
+trimming. It is tamper-evident for the retained data, not an immutable archive:
+someone able to rewrite the file and recompute every hash can replace the chain.
+Use external signing or protected storage for stronger production guarantees.
 
-- backend/
-  - core_detection.py
-  - scoring_engine.py
-  - feature_extraction.py
-  - rule_engine.py
-  - ledger.py
-  - models.py
-  - runtime.py
-- evaluation/
-  - benchmark_results.csv
-  - benchmark_results_100k.csv
-- scripts/
-  - cleanup-stale-artifacts.js
-- app/ and src/
-  - frontend UI and integration components
+The destructive `POST /api/ledger/clear` endpoint is disabled unless
+`PHISHGUARDX_LEDGER_ADMIN_TOKEN` is configured in the backend process
+environment. When enabled, it requires the `X-Admin-Token` header. Keep this
+token out of frontend code and source control. This unauthenticated demo API
+should not be exposed directly to the internet.
 
-## Local Run
+## Checks
 
-Backend and evaluation use Python environment.
-Frontend uses Node.js tooling.
+Compile the Python sources without generating bytecode:
 
-Typical commands:
+```powershell
+python -c "import ast, pathlib; files = list(pathlib.Path('backend').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'Parsed {len(files)} Python files')"
+```
 
-- npm install
-- npm run dev
-- .venv/Scripts/python -m backend.main
-
-Model benchmarking:
-
-- .venv/Scripts/python -m backend.models
-
-## Notes on Legacy Material
-
-This repository contains historical documents from earlier experimental phases.
-Primary reference documents for current architecture are:
-
-- README.md
-- ARCHITECTURE.md
-- PROJECT_REPORT.md
-
-Use these files for final-year submission content and implementation alignment.
+Run the frontend unit and end-to-end suites with `npm test` and
+`npx playwright test`, respectively.

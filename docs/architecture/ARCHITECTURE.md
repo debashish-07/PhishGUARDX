@@ -1,31 +1,33 @@
-# Architecture (Current)
+# Backend Architecture
 
-This document is aligned to the active PhishGuardX backend pipeline.
+The Python backend is a URL-detection pipeline exposed through FastAPI:
 
-## Canonical Pipeline
+```text
+Request -> URL features -> ML + heuristic + HTTPS score
+         -> trust/path adjustments -> deterministic rules
+         -> uncertainty-aware verdict -> explanation + audit ledger
+```
 
-User -> API -> Feature Extraction -> Hybrid Scoring -> Rule Overrides -> Result -> Trust Ledger -> UI
+## Scoring and verdict
 
-## Runtime Order
+The base risk is `0.72 * ML probability + 0.23 * heuristic risk +
+0.05 * HTTPS risk`. The scoring engine then applies trusted-domain weighting,
+obfuscated-path adjustments, and deterministic rule overrides. The response
+includes signal values and top reasons to make this hybrid decision
+explainable.
 
-1. Feature extraction
-2. ML + heuristic + HTTPS weighted score
-3. Base risk score
-4. Trusted-domain risk adjustment
-5. UUID/obfuscated-path adjustment
-6. Rule overrides
-7. Classification using uncertainty band
+The default verdict thresholds are `mid=0.45` and `high=0.90`, with a `0.03`
+decision margin. Scores below `0.45` are safe; scores through `0.93` that are
+not safe are suspicious; scores strictly above `0.93` are phishing. Model
+metadata can override the default values. The response's `risk_level` is a
+separate presentation band and does not determine the verdict.
 
-## Threshold Policy
+## Audit ledger
 
-- safe: risk < 0.45
-- suspicious: 0.45 <= risk <= 0.70
-- phishing: risk > 0.70
+Each block contains the SHA-256 digest of canonicalized record fields and the
+previous block digest. Verification recomputes the digest chain beginning with
+a 64-zero genesis value. The ledger retains up to 50 blocks and rebuilds the
+chain when older records are trimmed, so it is a bounded tamper-evident audit
+trail rather than a permanent archive.
 
-## Source of Truth
-
-For full details, refer to:
-
-- ../../ARCHITECTURE.md
-- ../../README.md
-- ../../PROJECT_REPORT.md
+See the root [README](../../README.md) for setup and API examples.

@@ -1,49 +1,70 @@
-# Documentation Index (Current Architecture)
+# Documentation index
 
-This documentation index is aligned to the active PhishGuardX hybrid detection implementation.
+Use the root [README](../README.md) for the short technical overview, quick
+start, API example, and the current project layout. This index groups the
+remaining documents by audience. Existing paths are retained so current links,
+scripts, and project references continue to work.
 
-## Primary Source Documents
+## Technical walkthrough
 
-Use these as the current, submission-safe references:
+- [Root architecture](../ARCHITECTURE.md) — system flow and active design.
+- [Backend architecture](architecture/ARCHITECTURE.md) — hybrid scoring,
+  verdict thresholds, and ledger verification.
+- [Detailed architecture](../ARCHITECTURE_DETAILED.md) — extended design
+  reference.
+- [Project structure](../PROJECT_STRUCTURE.md) — directory overview.
+- [Data schema](../DATA_SCHEMA.md) — ledger, model, and API data formats.
+- [Storage requirements](../STORAGE_REQUIREMENTS.md) — local storage scope.
 
-- ../README.md
-- ../ARCHITECTURE.md
-- ../PROJECT_REPORT.md
+## Developer guides
 
-## Current System Summary
+- [Implementation guide](guides/IMPLEMENTATION_GUIDE.md)
+- [Testing guide](guides/TESTING_GUIDE.md)
+- [Testing library guide](guides/TESTING-LIBRARY-GUIDE.md)
+- [Deployment guide](guides/DEPLOYMENT_GUIDE.md)
+- [Implementation status](architecture/IMPLEMENTATION_STATUS.md)
 
-PhishGuardX is a URL-based phishing detection system using:
+## Research and model training
 
-- deterministic feature extraction
-- hybrid risk scoring (ML + heuristic + HTTPS)
-- rule overrides
-- trusted-domain and obfuscation-aware post-processing
-- uncertainty-band classification
-- explainable reasons and trust-ledger auditability
+- [Training README](../training/README.md) — scripts and artifacts.
+- [Training pipeline summary](research/TRAINING_PIPELINE_SUMMARY.md)
+- [ONNX browser integration](../training/training/onnx/INTEGRATION_GUIDE.md)
+- [Broader context and data](research/BROADER_CONTEXT_AND_DATA.md)
+- [Privacy and offline operation](research/PRIVACY_OFFLINE.md)
+- [License notice](research/LICENSE_NOTICE.md)
 
-Pipeline:
+## Current status and reports
 
-User -> API -> Feature Extraction -> Hybrid Scoring -> Rule Overrides -> Result -> Trust Ledger -> UI
+- [Project report](../PROJECT_REPORT.md) — primary project narrative.
+- [Final summary](reports/FINAL_SUMMARY.md)
+- [Project update summary](reports/PROJECT_UPDATE_SUMMARY.md)
+- [System health report](reports/SYSTEM_HEALTH_REPORT.md)
+- [Test results](reports/TEST-RESULTS.md)
+- [Storage requirements](../STORAGE_REQUIREMENTS.md)
 
-## Repository Notes
+## Academic and presentation material
 
-Some historical files in docs/ and REPORT/ represent earlier experimental phases.
-Those files are useful for project history, but they are not the authoritative description of the current production-style backend pipeline.
+- [Viva preparation](../VIVA_PREPARATION.md)
+- [Extended project report](../PROJECT_REPORT_NEW.md)
+- [Final report](../PhishGuardX_Final_Report.md)
+- [Final report, chapters 2–12](../PhishGuardX_Final_Report_Chapters_2-12.md)
+- [Corrected report source](../PhishGuardX_FINAL_CORRECTED.tex)
+- [Patched report source](../PhishGuardX_patched.tex)
+- [Complete report draft](../REPORT/PhishGuardX_Complete_Report_2026.md)
+- [Phase 1 report archive notice](../REPORT/Phase1_Report.md)
+- [Publication report structure](../publication/report_structure.md)
 
-For final-year submission consistency, prefer:
+## Supplemental and working documents
 
-1. README.md
-2. ARCHITECTURE.md
-3. PROJECT_REPORT.md
+These are supporting or alternate drafts, not the primary technical walkthrough:
 
-## Recommended Next Cleanup (Optional)
+- [New README draft](../README_NEW.md)
+- [Organization notes](../ORGANIZATION_COMPLETE.md)
+- [Correction report](../CORRECTIONS_REPORT.md)
+- [Fixes summary](../FIXES_SUMMARY.md)
+- [Survey paper error analysis](../SURVEY_PAPER_ERROR_ANALYSIS.md)
+- [New final summary](reports/FINAL_SUMMARY_NEW.md)
 
-To fully remove legacy terminology across all docs, perform a phased cleanup of:
-
-- docs/architecture/
-- docs/guides/
-- docs/research/
-- REPORT/Phase1_Report.md
-- PROJECT_STRUCTURE.md
-
-This step is optional and can be done after final submission documents are approved.
+For interview or code-review preparation, start with the root README and
+architecture documents. Check implementation and test status against the
+current code before relying on claims in older reports or drafts.

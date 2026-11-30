@@ -79,13 +79,16 @@ Stores hash-linked scan records to support auditability and integrity checking.
 
 ## Classification Policy
 
-Threshold band:
+The default verdict thresholds are `mid=0.45` and `high=0.90`, with a `0.03`
+decision margin. Model metadata can override these defaults.
 
 - safe: risk < 0.45
-- suspicious: 0.45 <= risk <= 0.70
-- phishing: risk > 0.70
+- suspicious: 0.45 <= risk <= 0.93
+- phishing: risk > 0.93
 
-This uncertainty band reduces unstable label flipping near boundaries.
+The uncertainty margin avoids unstable phishing verdicts close to the high
+threshold. The API's `risk_level` is a separate display field and does not
+determine the verdict.
 
 ## Trusted-Domain Policy
 
@@ -93,9 +96,11 @@ Current trusted domains include:
 
 - google.com
 - chatgpt.com
+- whatsapp.com
 - microsoft.com
-- openai.com
-- github.com
+- amazon.com
+- facebook.com
+- instagram.com
 - apple.com
 
 Policy behavior:
@@ -121,3 +126,6 @@ Behavior:
 
 This document is the authoritative architecture summary for current PhishGuardX behavior.
 Legacy experimental narratives are not part of the active backend detection design.
+
+For setup, API examples, and the documentation index, see the root
+[README](README.md) and [documentation index](docs/README.md).
